@@ -30,6 +30,13 @@
   </section>
   <section>
     <h2>Much less work with T2</h2>
+    <div class="demo" data-anim="groups">
+      <div class="demo-row">
+        <div><span class="label">Normal training (T0)</span><div class="ggrid" data-read="59"></div><p class="cap"><b class="num">59 of 64</b> groups read in full (91.5%)</p></div>
+        <div><span class="label">With our grouping penalty (T2)</span><div class="ggrid t2" data-read="10"></div><p class="cap"><b class="num">10 of 64</b> groups read in full (15.6%)</p></div>
+      </div>
+      <div class="controls"><button class="btn" type="button">Replay</button><span class="cap">Digit model, last attention layer, allowed error 0.03. Squares show the share of groups, out of 64.</span></div>
+    </div>
     <figure>
       <div class="legend"><span><i class="sw bg-base"></i>Digits, T0</span><span><i class="sw bg-ours"></i>Digits, T2</span><span><i class="sw bg-base" style="opacity:.55"></i>Clothing, T0 (dashed)</span><span><i class="sw bg-ours" style="opacity:.55"></i>Clothing, T2 (dashed)</span></div>
       <div class="chart" id="chRef" role="img" aria-label="Share of groups read in full against the allowed error"></div>
@@ -40,7 +47,7 @@
 
 <nav class="pager" aria-label="Previous and next"><a href="tightness.html"><span class="label">Previous</span>How close is the error limit to the real error?</a><a class="next" href="budget.html"><span class="label">Next</span>Same amount of work, better answers</a></nav>
 </div>
-<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span class="keys">Use <kbd>←</kbd> <kbd>→</kbd> to move between pages · Version 1 · December 2026</span></div></footer>
 <script src="assets/charts.js"></script>
 <script>
 const taus = [0.003, 0.01, 0.03, 0.1], tp = a => taus.map((t, i) => [t, a[i]]);
@@ -55,5 +62,6 @@ AeraCharts.lines(document.getElementById('chRef'), {
   ]
 });
 </script>
+<script src="assets/anim.js"></script>
 </body>
 </html>

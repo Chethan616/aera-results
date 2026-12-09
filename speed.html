@@ -14,6 +14,15 @@
 <div class="head"><p class="crumb">Back to the <a href="index.html">summary</a></p><h1>Speed on long inputs</h1><p class="lede">When a chatbot writes each new word, that word is compared with everything stored so far. We timed this for stored histories of up to 262,144 items.</p></div>
 <main class="page">
   <section>
+    <div class="demo" data-anim="race">
+      <div class="controls"><button class="btn" type="button" data-speed="6.41" aria-pressed="true">Grouped data</button><button class="btn" type="button" data-speed="4.49">Smoothly changing data</button><button class="btn" type="button" data-speed="0.86">Random data</button><button class="btn primary go" type="button">Race again</button></div>
+      <div class="lane"><span>Full attention</span><span class="track"><i></i></span><b></b></div>
+      <div class="lane aera"><span>AERA</span><span class="track"><i></i></span><b></b></div>
+      <div class="res" aria-live="polite"></div>
+      <p class="cap">262,144 stored items, one processor core. The race uses our measured speed-ups; real times are a few milliseconds.</p>
+    </div>
+  </section>
+  <section>
     <figure>
       <div class="legend"><span><i class="sw bg-ours"></i>Grouped data</span><span><i class="sw bg-acc"></i>Smoothly changing data</span><span><i class="sw bg-base"></i>Random data, no structure</span></div>
       <div class="chart" id="chSpeed" role="img" aria-label="Speed-up against number of stored items"></div>
@@ -36,7 +45,7 @@
 
 <nav class="pager" aria-label="Previous and next"><a href="budget.html"><span class="label">Previous</span>Same amount of work, better answers</a><a class="next" href="limits.html"><span class="label">Next</span>What did not work yet, and what is next</a></nav>
 </div>
-<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span class="keys">Use <kbd>←</kbd> <kbd>→</kbd> to move between pages · Version 1 · December 2026</span></div></footer>
 <script src="assets/charts.js"></script>
 <script>
 const n = [4096, 16384, 65536, 262144], np = a => n.map((v, i) => [v, a[i]]);
@@ -50,5 +59,6 @@ AeraCharts.lines(document.getElementById('chSpeed'), {
   ]
 });
 </script>
+<script src="assets/anim.js"></script>
 </body>
 </html>

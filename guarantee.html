@@ -14,7 +14,11 @@
 <div class="head"><p class="crumb">Back to the <a href="index.html">summary</a></p><h1>Is the answer always within the limit?</h1><p class="lede">A guarantee is only worth something if it is never broken. We checked every answer against the exact answer.</p></div>
 <main class="page">
   <section>
-    <div class="big-callout"><span class="big num">0</span><p><b>answers went over their error limit, out of 314,572,800 checked on the six trained image models.</b> For each one we also computed the exact answer and measured the real error. The other tests below add more than a million further checks, also with none over the limit.</p></div>
+    <div class="qstats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div><span class="label">Answers checked on the trained models</span><span class="v num" data-count="314572800" data-dur="2200">314,572,800</span></div>
+      <div><span class="label">Went over the limit</span><span class="v num" style="color:var(--good)">0</span></div>
+    </div>
+    <div class="prose"><p>For every one of these answers we also computed the exact answer and measured the real error. None was over its limit. The other tests below add more than a million further checks, also with none over the limit.</p></div>
     <div class="tbl"><table>
       <thead><tr><th>Where we checked</th><th class="n">Answers checked</th><th class="n">Over the limit</th></tr></thead>
       <tbody>
@@ -28,7 +32,10 @@
   <section>
     <h2>Same prediction as the full model</h2>
     <div class="prose"><p>For a classifier, the question that matters is simple: does the model still give the same answer? AERA can prove this. It keeps doing more exact work until it is certain the predicted class cannot change.</p></div>
-    <div class="big-callout"><span class="big num">100%</span><p><b>of 15,000 test predictions were proved identical</b> to the prediction of the full model, each with a proof.</p></div>
+    <div class="demo" data-anim="dots" data-cols="150" data-rows="100">
+      <canvas width="600" height="400" role="img" aria-label="15,000 dots, all green"></canvas>
+      <div class="controls"><span class="bigcount num" style="color:var(--good)" data-count="15000" data-dur="3000">15,000</span><span class="muted">test predictions, each a dot. Green means proved identical to the full model: all of them.</span><button class="btn" type="button">Replay</button></div>
+    </div>
     <figure>
       <div class="legend"><span><i class="sw box bg-ours"></i>AERA, sharing the work by importance</span><span><i class="sw box bg-base"></i>Same error limit for every part</span></div>
       <div class="chart" id="chDec" role="img" aria-label="Share of work needed to prove each prediction"></div>
@@ -39,7 +46,7 @@
 
 <nav class="pager" aria-label="Previous and next"><a href="aera.html"><span class="label">Previous</span>What AERA does</a><a class="next" href="tightness.html"><span class="label">Next</span>How close is the error limit to the real error?</a></nav>
 </div>
-<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span class="keys">Use <kbd>←</kbd> <kbd>→</kbd> to move between pages · Version 1 · December 2026</span></div></footer>
 <script src="assets/charts.js"></script>
 <script>
 AeraCharts.bars(document.getElementById('chDec'), {
@@ -48,5 +55,6 @@ AeraCharts.bars(document.getElementById('chDec'), {
   series: [{ cls: 's-ours', vals: [82.5, 10.2, 69.4, 25.0] }, { cls: 's-base', vals: [87.3, 12.9, 74.1, 28.7] }]
 });
 </script>
+<script src="assets/anim.js"></script>
 </body>
 </html>

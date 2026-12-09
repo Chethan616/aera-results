@@ -60,9 +60,10 @@ def shell(slug, title, body, script=""):
 {body}
 {pager}
 </div>
-<footer><div class="wrap"><span>Capstone project <span class="num">{CODE}</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<footer><div class="wrap"><span>Capstone project <span class="num">{CODE}</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span class="keys">Use <kbd>←</kbd> <kbd>→</kbd> to move between pages · Version 1 · December 2026</span></div></footer>
 <script src="assets/charts.js"></script>
 {f"<script>{script}</script>" if script else ""}
+<script src="assets/anim.js"></script>
 </body>
 </html>
 """
@@ -83,10 +84,11 @@ pages["index"] = (f"""
   <div class="team"><span>M. Chethan Krishna<span class="num">23BAI0093</span></span><span>R. Phanindra Sanjay<span class="num">23BCE2262</span></span><span>S. Gopi Adithya Vardhan Reddy<span class="num">23BAI0122</span></span></div>
   <div class="stats">
     <div class="stat"><span class="label">Always within limit</span><span class="big num">0</span><p>answers went over their error limit, out of 314.6 million</p></div>
-    <div class="stat"><span class="label">Same predictions</span><span class="big num">15,000</span><p>predictions proved identical to the full model's</p></div>
-    <div class="stat"><span class="label">Faster</span><span class="big ours num">6.41×</span><p>faster than full attention on a long input of 262,144 items</p></div>
-    <div class="stat"><span class="label">Less work</span><span class="big ours num">15.6%</span><p>of the work needed after special training, down from 91.5%</p></div>
+    <div class="stat"><span class="label">Same predictions</span><span class="big num" data-count="15000">15,000</span><p>predictions proved identical to the full model's</p></div>
+    <div class="stat"><span class="label">Faster</span><span class="big ours num" data-count="6.41" data-dec="2" data-suffix="×">6.41×</span><p>faster than full attention on a long input of 262,144 items</p></div>
+    <div class="stat"><span class="label">Less work</span><span class="big ours num" data-count="15.6" data-dec="1" data-suffix="%">15.6%</span><p>of the work needed after special training, down from 91.5%</p></div>
   </div>
+  <div class="controls"><a class="start" href="problem.html">Start the walkthrough →</a><span class="keys">or press <kbd>→</kbd></span></div>
 </div>
 <main class="page">
   <section>
@@ -111,15 +113,31 @@ pages["problem"] = (head("The problem",
 <main class="page">
   <section>
     <h2>Why attention is slow</h2>
-    <div class="prose"><p>If an input has <i>n</i> parts (words, image patches, or stored items), attention makes about <i>n</i> × <i>n</i> comparisons. Doubling the input makes four times the work.</p></div>
-    <div class="tbl"><table>
-      <thead><tr><th>Input size</th><th>Example</th><th class="n">Comparisons</th></tr></thead>
-      <tbody>
-        <tr><td class="num">1,024 parts</td><td>One image in our tests</td><td class="n">1,048,576</td></tr>
-        <tr><td class="num">16,384 parts</td><td>A long document</td><td class="n">268,435,456</td></tr>
-        <tr><td class="num">262,144 parts</td><td>A very long chat history</td><td class="n">68,719,476,736</td></tr>
-      </tbody>
-    </table></div>
+    <div class="prose"><p>Attention lets every part of the input look at every other part. Take one small image from our tests.</p></div>
+    <div class="demo" data-anim="grid1024">
+      <div class="demo-row">
+        <div><canvas class="img" width="320" height="320" role="img" aria-label="A handwritten 3 cut into 32 by 32 parts, one part being compared with all others"></canvas>
+          <p class="cap">A handwritten 3, cut into 32 × 32 = <b>1,024 parts</b>. The red part is compared with every other part, then the next part, and so on.</p></div>
+        <div><canvas class="mat" width="256" height="256" role="img" aria-label="Comparison table filling up row by row"></canvas>
+          <p class="cap">The comparison table: every part against every part. It fills up one row per part.</p></div>
+      </div>
+      <div class="controls"><span class="bigcount num counter">1,048,576</span><span class="muted">comparisons for one small image</span><button class="btn" type="button">Replay</button></div>
+    </div>
+  </section>
+  <section>
+    <h2>Longer inputs, much more work</h2>
+    <div class="prose"><p>If an input has <i>n</i> parts, attention makes <i>n</i> × <i>n</i> comparisons. Move the slider: every time the input gets 4 times longer, the work gets 16 times bigger.</p></div>
+    <div class="demo" data-anim="quad">
+      <label class="label" for="qsize">Input size</label>
+      <input id="qsize" type="range" min="0" max="5" step="1" value="1">
+      <div class="qstats">
+        <div><span class="label">Parts</span><span class="v num" data-out="n"></span><span class="cap" data-out="what"></span></div>
+        <div><span class="label">Comparisons</span><span class="v num" data-out="c"></span><span class="cap" data-out="x"></span></div>
+        <div><span class="label">Time at a billion per second</span><span class="v num" data-out="t"></span><span class="cap">for a single attention step</span></div>
+      </div>
+      <div class="qbar"><i></i></div>
+      <p class="cap">The bar shows the number of comparisons on a log scale, from 256 parts up to 262,144 parts.</p>
+    </div>
   </section>
   <section>
     <h2>Shortcuts and their risk</h2>
@@ -158,6 +176,16 @@ pages["aera"] = (head("What AERA does",
     </div>
   </section>
   <section>
+    <h2>See the difference</h2>
+    <div class="prose"><p>Sixteen groups of stored items. One group hides a key item (red). Every method may read only 3 groups in full. Try each one.</p></div>
+    <div class="demo" data-anim="shortcut">
+      <div class="controls"><button class="btn" type="button" data-mode="skip">Skip the rest</button><button class="btn" type="button" data-mode="avg">Fill with averages</button><button class="btn" type="button" data-mode="aera">AERA</button><button class="btn" type="button" data-mode="messy">AERA on messy data</button></div>
+      <div class="svgwrap"><svg role="img" aria-label="Sixteen groups of items; highlighted groups are read in full"></svg></div>
+      <div class="res" aria-live="polite"></div>
+      <p class="cap">An illustration of the idea, not measured data. The measured results are on the next pages.</p>
+    </div>
+  </section>
+  <section>
     <h2>Where we tested it</h2>
     <div class="tbl"><table>
       <thead><tr><th>Test</th><th>What it is</th><th>Size</th></tr></thead>
@@ -193,7 +221,11 @@ pages["guarantee"] = (head("Is the answer always within the limit?",
     "A guarantee is only worth something if it is never broken. We checked every answer against the exact answer.") + """
 <main class="page">
   <section>
-    <div class="big-callout"><span class="big num">0</span><p><b>answers went over their error limit, out of 314,572,800 checked on the six trained image models.</b> For each one we also computed the exact answer and measured the real error. The other tests below add more than a million further checks, also with none over the limit.</p></div>
+    <div class="qstats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div><span class="label">Answers checked on the trained models</span><span class="v num" data-count="314572800" data-dur="2200">314,572,800</span></div>
+      <div><span class="label">Went over the limit</span><span class="v num" style="color:var(--good)">0</span></div>
+    </div>
+    <div class="prose"><p>For every one of these answers we also computed the exact answer and measured the real error. None was over its limit. The other tests below add more than a million further checks, also with none over the limit.</p></div>
     <div class="tbl"><table>
       <thead><tr><th>Where we checked</th><th class="n">Answers checked</th><th class="n">Over the limit</th></tr></thead>
       <tbody>
@@ -207,7 +239,10 @@ pages["guarantee"] = (head("Is the answer always within the limit?",
   <section>
     <h2>Same prediction as the full model</h2>
     <div class="prose"><p>For a classifier, the question that matters is simple: does the model still give the same answer? AERA can prove this. It keeps doing more exact work until it is certain the predicted class cannot change.</p></div>
-    <div class="big-callout"><span class="big num">100%</span><p><b>of 15,000 test predictions were proved identical</b> to the prediction of the full model, each with a proof.</p></div>
+    <div class="demo" data-anim="dots" data-cols="150" data-rows="100">
+      <canvas width="600" height="400" role="img" aria-label="15,000 dots, all green"></canvas>
+      <div class="controls"><span class="bigcount num" style="color:var(--good)" data-count="15000" data-dur="3000">15,000</span><span class="muted">test predictions, each a dot. Green means proved identical to the full model: all of them.</span><button class="btn" type="button">Replay</button></div>
+    </div>
     <figure>
       <div class="legend"><span><i class="sw box bg-ours"></i>AERA, sharing the work by importance</span><span><i class="sw box bg-base"></i>Same error limit for every part</span></div>
       <div class="chart" id="chDec" role="img" aria-label="Share of work needed to prove each prediction"></div>
@@ -226,6 +261,12 @@ AeraCharts.bars(document.getElementById('chDec'), {
 pages["tightness"] = (head("How close is the error limit to the real error?",
     "A limit that is far too large is safe but useless, like a weather forecast of 20 °C, give or take 30 degrees. A good limit is close to the real error.") + """
 <main class="page">
+  <section>
+    <div class="demo" data-anim="forecast">
+      <div class="svgwrap"><svg role="img" aria-label="Two forecasts: 20 degrees give or take 30, and 20 degrees give or take 1; the real value 20.6 lies in both"></svg></div>
+      <p class="cap">Both forecasts are correct, because the real temperature is inside both ranges. Only the narrow one is useful. A good error limit is like the narrow one.</p>
+    </div>
+  </section>
   <section>
     <div class="prose"><p>We grouped 20,000 test cases by how spread out the items in a group are. Spread-out groups are the hard cases. For each case we divided the error limit by the real error. A value of 1 means the limit is exactly right.</p></div>
     <figure>
@@ -270,6 +311,13 @@ pages["training"] = (head("Training a model to be cheaper to check",
   </section>
   <section>
     <h2>Much less work with T2</h2>
+    <div class="demo" data-anim="groups">
+      <div class="demo-row">
+        <div><span class="label">Normal training (T0)</span><div class="ggrid" data-read="59"></div><p class="cap"><b class="num">59 of 64</b> groups read in full (91.5%)</p></div>
+        <div><span class="label">With our grouping penalty (T2)</span><div class="ggrid t2" data-read="10"></div><p class="cap"><b class="num">10 of 64</b> groups read in full (15.6%)</p></div>
+      </div>
+      <div class="controls"><button class="btn" type="button">Replay</button><span class="cap">Digit model, last attention layer, allowed error 0.03. Squares show the share of groups, out of 64.</span></div>
+    </div>
     <figure>
       <div class="legend"><span><i class="sw bg-base"></i>Digits, T0</span><span><i class="sw bg-ours"></i>Digits, T2</span><span><i class="sw bg-base" style="opacity:.55"></i>Clothing, T0 (dashed)</span><span><i class="sw bg-ours" style="opacity:.55"></i>Clothing, T2 (dashed)</span></div>
       <div class="chart" id="chRef" role="img" aria-label="Share of groups read in full against the allowed error"></div>
@@ -294,6 +342,17 @@ AeraCharts.lines(document.getElementById('chRef'), {
 pages["budget"] = (head("Same amount of work, better answers",
     "We gave three methods exactly the same amount of work: read 1, 2 or 4 of the 16 groups in full. The only difference is what they do with the groups they did not read.") + """
 <main class="page">
+  <section>
+    <div class="demo" data-anim="flips">
+      <div class="controls"><span class="muted">Groups read in full:</span><button class="btn" type="button" data-budget="1">1 of 16</button><button class="btn" type="button" data-budget="2">2 of 16</button><button class="btn" type="button" data-budget="4">4 of 16</button></div>
+      <div class="fpanels">
+        <div class="fpanel"><span class="label">Skip the rest</span><canvas width="400" height="250" role="img" aria-label="Changed predictions when skipping"></canvas><span class="fnum num"></span></div>
+        <div class="fpanel"><span class="label">Fill with averages</span><canvas width="400" height="250" role="img" aria-label="Changed predictions when filling with averages"></canvas><span class="fnum num"></span></div>
+        <div class="fpanel"><span class="label">AERA</span><canvas width="400" height="250" role="img" aria-label="Changed predictions with AERA"></canvas><span class="fnum num"></span></div>
+      </div>
+      <p class="cap">Each dot is one of 1,000 test images (digit model, T0). Red dots are images whose prediction changed compared with the full model.</p>
+    </div>
+  </section>
   <section>
     <div class="legend"><span><i class="sw box bg-base"></i>Skip the rest</span><span><i class="sw box bg-zero"></i>Fill the rest with averages</span><span><i class="sw box bg-ours"></i>AERA</span></div>
     <div class="two">
@@ -324,6 +383,15 @@ AeraCharts.bars(document.getElementById('chFlip'), {
 pages["speed"] = (head("Speed on long inputs",
     "When a chatbot writes each new word, that word is compared with everything stored so far. We timed this for stored histories of up to 262,144 items.") + """
 <main class="page">
+  <section>
+    <div class="demo" data-anim="race">
+      <div class="controls"><button class="btn" type="button" data-speed="6.41" aria-pressed="true">Grouped data</button><button class="btn" type="button" data-speed="4.49">Smoothly changing data</button><button class="btn" type="button" data-speed="0.86">Random data</button><button class="btn primary go" type="button">Race again</button></div>
+      <div class="lane"><span>Full attention</span><span class="track"><i></i></span><b></b></div>
+      <div class="lane aera"><span>AERA</span><span class="track"><i></i></span><b></b></div>
+      <div class="res" aria-live="polite"></div>
+      <p class="cap">262,144 stored items, one processor core. The race uses our measured speed-ups; real times are a few milliseconds.</p>
+    </div>
+  </section>
   <section>
     <figure>
       <div class="legend"><span><i class="sw bg-ours"></i>Grouped data</span><span><i class="sw bg-acc"></i>Smoothly changing data</span><span><i class="sw bg-base"></i>Random data, no structure</span></div>

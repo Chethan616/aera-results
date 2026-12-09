@@ -202,3 +202,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .keys{font-size:.85rem;color:var(--muted)}
 kbd{font-family:var(--f-mono);font-size:.8rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--bg)}
 @media (prefers-reduced-motion:reduce){.chart.play *{animation:none!important}.qbar i,.fil,.grp,.ggrid i{transition:none}}
+
+/* full equal-budget tables */
+table.eb{min-width:760px;font-size:.92rem}
+table.eb th.grp-h{text-align:center;border-left:1px solid var(--line)}
+table.eb thead tr:nth-child(2) th{background:var(--soft);font-size:.72rem}
+table.eb td:nth-child(2),table.eb td:nth-child(5),table.eb td:nth-child(8),
+table.eb thead tr:nth-child(2) th:nth-child(1),table.eb thead tr:nth-child(2) th:nth-child(4),table.eb thead tr:nth-child(2) th:nth-child(7){border-left:1px solid var(--line)}
+table.eb td.best{background:var(--good-soft);color:var(--good);font-weight:600}
+.ebpanel{display:grid;gap:10px}
+
+[hidden]{display:none!important}

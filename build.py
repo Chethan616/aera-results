@@ -80,6 +80,110 @@ def head(title, lede, crumb="Back to the <a href=\"index.html\">summary</a>"):
     return f'<div class="head"><p class="crumb">{crumb}</p><h1>{title}</h1><p class="lede">{lede}</p></div>'
 
 
+# ---------------------------------------------------------------------------- equal-budget results for every model
+import json
+
+MODELS = [("mnist_T0", "Digits · T0", "Digits, normal training"),
+          ("mnist_T2", "Digits · T2", "Digits, our grouping penalty"),
+          ("fashion_T0", "Clothing · T0", "Clothing, normal training"),
+          ("fashion_T2", "Clothing · T2", "Clothing, our grouping penalty"),
+          ("mnist_T1", "Digits · T1", "Digits, penalty on the limit"),
+          ("fashion_T1", "Clothing · T1", "Clothing, penalty on the limit")]
+METHODS = [("topk_drop", "Skip"), ("zero_order", "Averages"), ("aeraT", "AERA")]
+BUDGETS = [1, 2, 4, 8]
+NOTES = {
+    "mnist_T2": "This model puts almost all of its attention into one group, so reading even 1 group gives a typical error of exactly 0 for all three methods. The differences show up in the rarer cases, as predictions changed.",
+    "mnist_T1": "This model's attention is switched off (uniform), so filling with averages and AERA are exact, while skipping changes many predictions.",
+    "fashion_T1": "This model's attention is switched off (uniform), so filling with averages and AERA are exact, while skipping changes many predictions.",
+}
+
+
+def load_equal_budget():
+    # Read results/attention_<model>.json from the main project if present; keep a snapshot so the site builds alone.
+    snap = os.path.join(HERE, "data", "equal_budget.json")
+    src = os.path.join(HERE, "..", "results")
+    data = {}
+    if os.path.isdir(src):
+        for run, _, _ in MODELS:
+            f = os.path.join(src, f"attention_{run}.json")
+            if not os.path.exists(f):
+                continue
+            rows = {}
+            for r in json.load(open(f))["e2"]:
+                if r.get("m") == 64:
+                    rows[f"{r['R']}|{r['method']}"] = [r.get("err_median"), r.get("flip_rate"), r.get("acc"), r.get("images")]
+            data[run] = rows
+        if data:
+            os.makedirs(os.path.dirname(snap), exist_ok=True)
+            json.dump(data, open(snap, "w"), indent=0)
+    if not data:
+        data = json.load(open(snap))
+    return data
+
+
+def eb_section():
+    data = load_equal_budget()
+
+    def f_err(v):
+        if v is None:
+            return "–"
+        if v == 0:
+            return "0"
+        return f"{v:.3f}" if v >= 0.001 else f"{v:.1e}"
+
+    def f_pct(v):
+        return "–" if v is None else f"{100 * v:.1f}%"
+
+    def best(arr, low):
+        target = min(arr) if low else max(arr)
+        return [v == target for v in arr]
+
+    tabs, panels = [], []
+    for i, (run, short, long) in enumerate(MODELS):
+        rows = data.get(run, {})
+        exact = rows.get("exact|exact", [None, None, None, None])
+        body = []
+        for R in BUDGETS:
+            vals = {m: rows.get(f"{R}|{m}") for m, _ in METHODS}
+            if not all(vals.values()):
+                continue
+            errs = [vals[m][0] for m, _ in METHODS]
+            flips = [vals[m][1] for m, _ in METHODS]
+            accs = [vals[m][2] for m, _ in METHODS]
+            cells = [f'<td class="num">{R} of 16</td>']
+            for arr, fn, low in ((errs, f_err, True), (flips, f_pct, True), (accs, f_pct, False)):
+                for v, b in zip(arr, best(arr, low)):
+                    cls = "n best" if b else "n"
+                    cells.append(f'<td class="{cls}">{fn(v)}</td>')
+            body.append("<tr>" + "".join(cells) + "</tr>")
+        images = next((v[3] for v in rows.values() if v[3]), 1000)
+        note = f'<p class="cap">{NOTES[run]}</p>' if run in NOTES else ""
+        on = "true" if i == 0 else "false"
+        hidden = "" if i == 0 else " hidden"
+        tabs.append(f'<button class="btn" type="button" role="tab" id="tab-{run}" aria-controls="panel-{run}" '
+                    f'aria-selected="{on}" aria-pressed="{on}" data-tab="{run}">{short}</button>')
+        sub = "".join(f'<th class="n">{lab}</th>' for _ in range(3) for _, lab in METHODS)
+        panels.append(
+            f'<div class="ebpanel" role="tabpanel" id="panel-{run}" aria-labelledby="tab-{run}"{hidden}>'
+            f'<p class="cap"><b>{long}.</b> {images:,} test images. Accuracy with full, exact attention on these images: '
+            f'<b class="num">{f_pct(exact[2])}</b>.</p>'
+            f'<div class="tbl"><table class="eb"><thead>'
+            f'<tr><th rowspan="2">Groups read</th><th colspan="3" class="grp-h">Typical error (lower is better)</th>'
+            f'<th colspan="3" class="grp-h">Predictions changed (lower is better)</th>'
+            f'<th colspan="3" class="grp-h">Accuracy (higher is better)</th></tr>'
+            f'<tr>{sub}</tr></thead><tbody>{"".join(body)}</tbody></table></div>{note}</div>')
+    intro = ("The same test on all six trained models, at 1, 2, 4 and 8 of the 16 groups read in full. "
+             "<b>Skip</b> reads the top groups and ignores the rest. <b>Averages</b> fills the rest with their average. "
+             "<b>AERA</b> fills the rest using its summaries. The best value in each group of columns is highlighted.")
+    foot = ("Typical error is the median distance between each method's attention output and the exact output. "
+            'Source: <span class="num">results/attention_*.json</span> of the project, 1,000 test images per model.')
+    return ('\n  <section id="all-models">\n    <h2>Full results for every model</h2>\n'
+            f'    <div class="prose"><p>{intro}</p></div>\n'
+            f'    <div class="controls" role="tablist" aria-label="Choose a model">{"".join(tabs)}</div>\n'
+            f'    {"".join(panels)}\n'
+            f'    <p class="cap">{foot}</p>\n  </section>')
+
+
 # ---------------------------------------------------------------------------- pages
 pages = {}
 
@@ -106,7 +210,7 @@ pages["index"] = (f"""
       <a class="card" href="guarantee.html"><span class="k num">0</span><strong>Is the answer always within the limit?</strong><p>No answer broke its limit, and 15,000 predictions were proved unchanged.</p></a>
       <a class="card" href="tightness.html"><span class="k num">1.0×</span><strong>How close is the error limit?</strong><p>On hard cases the limit is almost exactly the real error. Older limits were up to 10 million times too big.</p></a>
       <a class="card" href="training.html"><span class="k ours num">15.6%</span><strong>Training a model to be cheaper to check</strong><p>A new training method cuts the work from 91.5% to 15.6% with no loss of accuracy.</p></a>
-      <a class="card" href="budget.html"><span class="k ours num">4.6%</span><strong>Same work, better answers</strong><p>With equal work, AERA changed 4.6% of predictions; skipping changed 12.0%.</p></a>
+      <a class="card" href="budget.html"><span class="k ours num">4.6%</span><strong>Same work, better answers</strong><p>With equal work, AERA changed 4.6% of predictions; skipping changed 12.0%. Full tables for all six models.</p></a>
       <a class="card" href="speed.html"><span class="k ours num">6.41×</span><strong>Speed on long inputs</strong><p>Faster as inputs get longer, while reading only 13.5% of the stored data.</p></a>
       <a class="card" href="limits.html"><span class="k num">4</span><strong>What did not work yet, and what is next</strong><p>Honest limits of version 1, and the plan for Review II.</p></a>
     </div>
@@ -372,8 +476,13 @@ pages["budget"] = (head("Same amount of work, better answers",
       <p>When the answer must not change at all, AERA does not need a fixed budget: it proves the prediction is unchanged (see <a href="guarantee.html">the guarantee page</a>).</p>
     </div>
   </section>
+""" + eb_section() + """
 </main>
 """, """
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.ebpanel').forEach(p => { p.hidden = p.id !== 'panel-' + b.dataset.tab; });
+}));
 const G = ['1 of 16', '2 of 16', '4 of 16'];
 AeraCharts.bars(document.getElementById('chErr'), {
   W: 420, H: 280, m: { l: 48 }, groups: G, y: [0, 0.55], yTicks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], yFmt: v => v.toFixed(1),

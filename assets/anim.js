@@ -115,13 +115,13 @@
     for (let g = 0; g < G; g++) {
       const col = g % 8, row = Math.floor(g / 8);
       const x = x0 + col * (gw + gap), y = y0 + row * (gh + 46);
-      const box = sv('rect', { x, y, width: gw, height: gh, rx: 8, class: 'grp' }, svg);
+      const box = sv('rect', { x, y, width: gw, height: gh, rx: 8, class: 'grp', fill: '#FFFFFF', stroke: '#DDE6E2', 'stroke-width': 1.5 }, svg);
       for (let k = 0; k < 8; k++) {
         const isStar = g === star && k === 5;
-        sv('circle', { cx: x + 14 + (k % 4) * 12, cy: y + 24 + Math.floor(k / 4) * 20, r: isStar ? 5.5 : 3.5, class: isStar ? 'item star' : 'item' }, svg);
+        sv('circle', { cx: x + 14 + (k % 4) * 12, cy: y + 24 + Math.floor(k / 4) * 20, r: isStar ? 5.5 : 3.5, class: isStar ? 'item star' : 'item', fill: isStar ? '#D2462A' : '#8A9B96' }, svg);
       }
-      const track = sv('rect', { x, y: y + gh + 8, width: gw, height: 6, rx: 3, class: 'trk' }, svg);
-      const fill = sv('rect', { x, y: y + gh + 8, width: 0, height: 6, rx: 3, class: 'fil' }, svg);
+      const track = sv('rect', { x, y: y + gh + 8, width: gw, height: 6, rx: 3, class: 'trk', fill: '#EAF0EE' }, svg);
+      const fill = sv('rect', { x, y: y + gh + 8, width: 0, height: 6, rx: 3, class: 'fil', fill: '#C2922F' }, svg);
       groups.push({ box, fill });
     }
     const legend = sv('text', { x: W / 2, y: 2 * (gh + 46) + y0 + 6, 'text-anchor': 'middle' }, svg);
@@ -179,15 +179,15 @@
     const svg = root.querySelector('svg'), W = 640, l = 150, r = 20, lo = -10, hi = 50;
     const X = v => l + (v - lo) / (hi - lo) * (W - l - r);
     svg.setAttribute('viewBox', `0 0 ${W} 200`);
-    for (let v = -10; v <= 50; v += 10) { sv('line', { x1: X(v), x2: X(v), y1: 20, y2: 160, class: 'gridl' }, svg); const t = sv('text', { x: X(v), y: 180, 'text-anchor': 'middle' }, svg); t.textContent = v + ' °C'; }
+    for (let v = -10; v <= 50; v += 10) { sv('line', { x1: X(v), x2: X(v), y1: 20, y2: 160, class: 'gridl', stroke: '#EAF0EE' }, svg); const t = sv('text', { x: X(v), y: 180, 'text-anchor': 'middle' }, svg); t.textContent = v + ' °C'; }
     const rows = [{ y: 55, half: 30, cls: 'fz', name: 'Older error limit', lab: '20 °C, give or take 30' }, { y: 115, half: 1, cls: 'fo', name: 'AERA', lab: '20 °C, give or take 1' }];
     const bars = rows.map(rw => {
       const t = sv('text', { x: 10, y: rw.y + 5, class: 't-strong' }, svg); t.textContent = rw.name;
-      const b = sv('rect', { x: X(20), y: rw.y - 9, width: 0, height: 18, rx: 9, class: rw.cls }, svg);
+      const b = sv('rect', { x: X(20), y: rw.y - 9, width: 0, height: 18, rx: 9, class: rw.cls, fill: rw.cls === 'fo' ? '#D2462A' : '#C2922F' }, svg);
       const lab = sv('text', { x: X(lo) + 2, y: rw.y - 16, 'text-anchor': 'start' }, svg); lab.textContent = rw.lab;
       return { b, rw };
     });
-    sv('line', { x1: X(20.6), x2: X(20.6), y1: 30, y2: 150, class: 'truth' }, svg);
+    sv('line', { x1: X(20.6), x2: X(20.6), y1: 30, y2: 150, class: 'truth', stroke: '#16231F', 'stroke-width': 2 }, svg);
     const tt = sv('text', { x: X(20.6) + 6, y: 150, class: 't-strong' }, svg); tt.textContent = 'real: 20.6 °C';
     function draw(p) { bars.forEach(({ b, rw }) => { const a = Math.max(lo, 20 - rw.half * p), z = Math.min(hi, 20 + rw.half * p); b.setAttribute('x', X(a)); b.setAttribute('width', Math.max(X(z) - X(a), 2)); }); }
     draw(1);

@@ -1,8 +1,15 @@
 """Builds the AERA results website (static HTML for GitHub Pages).  Run:  python build.py
 Numbers come from the project's report/numbers.tex and results/*.json (version 1)."""
+import hashlib
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def ver(rel):
+    """Content hash for cache-busting, so browsers never mix new pages with an old cached stylesheet or script."""
+    with open(os.path.join(HERE, rel), "rb") as fh:
+        return hashlib.sha1(fh.read()).hexdigest()[:8]
 TITLE = "An Adaptive Attention Framework for Efficient and Reliable Neural Networks"
 CODE = "27W18804UH02"
 
@@ -52,7 +59,7 @@ def shell(slug, title, body, script=""):
 <title>{page_title}</title>
 <meta name="description" content="Version 1 results of AERA, capstone project {CODE}: {TITLE}.">
 {FONTS}
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v={ver('assets/style.css')}">
 </head>
 <body>
 <header class="bar"><div class="wrap"><a class="brand" href="index.html">AERA <span>results</span></a><nav class="links" aria-label="Sections">{nav}</nav></div></header>
@@ -61,9 +68,9 @@ def shell(slug, title, body, script=""):
 {pager}
 </div>
 <footer><div class="wrap"><span>Capstone project <span class="num">{CODE}</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span class="keys">Use <kbd>←</kbd> <kbd>→</kbd> to move between pages · Version 1 · December 2026</span></div></footer>
-<script src="assets/charts.js"></script>
+<script src="assets/charts.js?v={ver('assets/charts.js')}"></script>
 {f"<script>{script}</script>" if script else ""}
-<script src="assets/anim.js"></script>
+<script src="assets/anim.js?v={ver('assets/anim.js')}"></script>
 </body>
 </html>
 """

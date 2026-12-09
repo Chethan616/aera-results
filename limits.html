@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What did not work yet, and what is next · AERA results</title>
+<meta name="description" content="Version 1 results of AERA, capstone project 27W18804UH02: An Adaptive Attention Framework for Efficient and Reliable Neural Networks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">AERA <span>results</span></a><nav class="links" aria-label="Sections"><a href="index.html">Summary</a><a href="problem.html">The problem</a><a href="aera.html">What AERA does</a><a href="guarantee.html">Always right?</a><a href="tightness.html">Error limit</a><a href="training.html">Training</a><a href="budget.html">Same work</a><a href="speed.html">Speed</a><a href="limits.html" aria-current="page">Limits and next steps</a></nav></div></header>
+<div class="wrap">
+<div class="head"><p class="crumb">Back to the <a href="index.html">summary</a></p><h1>What did not work yet, and what is next</h1><p class="lede">Version 1 shows the idea works and is safe. It also showed clear limits, which shape the next version.</p></div>
+<main class="page">
+  <section>
+    <h2>What did not work yet</h2>
+    <ul class="plain">
+      <li><b>No saving yet on a real chatbot model.</b> On Qwen2.5-0.5B, AERA still read 99.9% of the data. Inside each group the items differ too much, and our summary overestimates the spread about 4.4 times. Even a perfect summary would still read 80.8%, so this needs a new idea, not just tuning.</li>
+      <li><b>One training idea backfired.</b> Penalising the error limit directly (T1) taught the model to switch attention off. Our grouping penalty (T2) fixed this.</li>
+      <li><b>Short inputs are slower.</b> Below about 16,000 stored items our code is slower than full attention. A dedicated GPU program is needed.</li>
+      <li><b>Small tests so far.</b> One training run per model, small image datasets, and a laptop processor only.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Next steps, towards Review II</h2>
+    <ul class="plain">
+      <li>Diabetic foot ulcer outlining on DFUC 2022, compared against U-Net, CBAM, ECA and full attention, using Dice, IoU, Boundary F1, speed and memory.</li>
+      <li>A map showing which pixels are proved to get the same result as the full model.</li>
+      <li>Better summaries and smarter grouping for chatbot models.</li>
+      <li>A GPU version for real time savings on short and medium inputs.</li>
+      <li>File a provisional patent before any paper or public talk.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Review schedule</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Date</th><th>Review</th><th>What we will show</th></tr></thead>
+      <tbody>
+        <tr><td class="num">9–11 Dec 2026</td><td>Review I</td><td>Project domain and title, literature review, version 1 results</td></tr>
+        <tr><td class="num">28–29 Jan 2027</td><td>Review II</td><td>Method complete, 50–60% of the implementation, first foot-ulcer results</td></tr>
+        <tr><td class="num">17 Mar 2027</td><td>Project Expo</td><td>Live demo</td></tr>
+        <tr><td class="num">22–23 Apr 2027</td><td>Review III</td><td>Full results, final report, paper submission</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+
+<nav class="pager" aria-label="Previous and next"><a href="speed.html"><span class="label">Previous</span>Speed on long inputs</a></nav>
+</div>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<script src="assets/charts.js"></script>
+
+</body>
+</html>

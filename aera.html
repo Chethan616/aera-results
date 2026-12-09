@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What AERA does · AERA results</title>
+<meta name="description" content="Version 1 results of AERA, capstone project 27W18804UH02: An Adaptive Attention Framework for Efficient and Reliable Neural Networks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">AERA <span>results</span></a><nav class="links" aria-label="Sections"><a href="index.html">Summary</a><a href="problem.html">The problem</a><a href="aera.html" aria-current="page">What AERA does</a><a href="guarantee.html">Always right?</a><a href="tightness.html">Error limit</a><a href="training.html">Training</a><a href="budget.html">Same work</a><a href="speed.html">Speed</a><a href="limits.html">Limits and next steps</a></nav></div></header>
+<div class="wrap">
+<div class="head"><p class="crumb">Back to the <a href="index.html">summary</a></p><h1>What AERA does</h1><p class="lede">AERA is a drop-in replacement for attention. It makes three promises for every single answer.</p></div>
+<main class="page">
+  <section>
+    <div class="three">
+      <div class="promise"><span class="icon"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>It reads only what it needs</h3><p>AERA keeps a small summary of each group of stored items. It reads a group in full only when the summary is not precise enough.</p></div>
+      <div class="promise"><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></span><h3>Every answer has an error limit</h3><p>With each answer, AERA reports how far, at most, it can be from the exact answer. You choose the allowed error.</p></div>
+      <div class="promise"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>It never breaks the limit</h3><p>If it cannot stay within the limit cheaply, it does the full calculation. It can be slower, but never silently wrong.</p></div>
+    </div>
+  </section>
+  <section>
+    <h2>Where we tested it</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Test</th><th>What it is</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td>Synthetic data</td><td>Made-up inputs with known structure, to test the error limit itself</td><td class="num">20,000 groups</td></tr>
+        <tr><td>Small image models</td><td>A vision transformer that reads handwritten digits (MNIST) and clothing pictures (Fashion-MNIST)</td><td class="num">135,562 parameters, 1,024 parts per image</td></tr>
+        <tr><td>Long inputs</td><td>One new item compared against a long stored history, as in a chatbot writing text</td><td class="num">up to 262,144 items</td></tr>
+        <tr><td>A real language model</td><td>The stored history of Qwen2.5-0.5B, a public chatbot model</td><td class="num">4,096 words, 336 attention heads</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Three ways of training the image model</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Name</th><th>How it was trained</th></tr></thead>
+      <tbody>
+        <tr><td><b>T0</b></td><td>Normal training with full attention.</td></tr>
+        <tr><td><b>T1</b></td><td>Normal training plus a penalty when the error limit is large.</td></tr>
+        <tr><td><b>T2</b></td><td>Normal training plus a penalty that encourages similar items to sit in the same group. This is our new training method.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">All three are later run with AERA. The <a href="training.html">training page</a> shows what each one changed.</p>
+  </section>
+  <section>
+    <h2>Next use: diabetic foot ulcers</h2>
+    <div class="prose"><p>The planned real-world test is the DFUC 2022 dataset: 2,000 photos of feet with diabetic ulcers, each with an outline drawn by doctors. The model must outline the ulcer. AERA should make that cheaper while proving which pixels get exactly the same result as the full model.</p></div>
+  </section>
+  <p class="note">How AERA computes its error limit is the subject of a patent application, so the inner workings are not shown here.</p>
+</main>
+
+<nav class="pager" aria-label="Previous and next"><a href="problem.html"><span class="label">Previous</span>The problem</a><a class="next" href="guarantee.html"><span class="label">Next</span>Is the answer always within the limit?</a></nav>
+</div>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<script src="assets/charts.js"></script>
+
+</body>
+</html>

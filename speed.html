@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speed on long inputs · AERA results</title>
+<meta name="description" content="Version 1 results of AERA, capstone project 27W18804UH02: An Adaptive Attention Framework for Efficient and Reliable Neural Networks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">AERA <span>results</span></a><nav class="links" aria-label="Sections"><a href="index.html">Summary</a><a href="problem.html">The problem</a><a href="aera.html">What AERA does</a><a href="guarantee.html">Always right?</a><a href="tightness.html">Error limit</a><a href="training.html">Training</a><a href="budget.html">Same work</a><a href="speed.html" aria-current="page">Speed</a><a href="limits.html">Limits and next steps</a></nav></div></header>
+<div class="wrap">
+<div class="head"><p class="crumb">Back to the <a href="index.html">summary</a></p><h1>Speed on long inputs</h1><p class="lede">When a chatbot writes each new word, that word is compared with everything stored so far. We timed this for stored histories of up to 262,144 items.</p></div>
+<main class="page">
+  <section>
+    <figure>
+      <div class="legend"><span><i class="sw bg-ours"></i>Grouped data</span><span><i class="sw bg-acc"></i>Smoothly changing data</span><span><i class="sw bg-base"></i>Random data, no structure</span></div>
+      <div class="chart" id="chSpeed" role="img" aria-label="Speed-up against number of stored items"></div>
+      <figcaption>How many times faster AERA is than full attention, on one processor core. Above the dashed line AERA is faster. The gain grows as the input gets longer.</figcaption>
+    </figure>
+  </section>
+  <section>
+    <h2>At 262,144 stored items</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Kind of data</th><th class="n">Speed-up</th><th class="n">Data read</th><th>Stayed within the limit?</th></tr></thead>
+      <tbody>
+        <tr><td>Grouped data</td><td class="n">6.41×</td><td class="n">13.5%</td><td class="yes">Yes, every time</td></tr>
+        <tr><td>Smoothly changing data</td><td class="n">4.49×</td><td class="n">23.2%</td><td class="yes">Yes, every time</td></tr>
+        <tr><td>Random data</td><td class="n">0.86×</td><td class="n">all of it</td><td class="yes">Yes, every time</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose"><p>Random data has no structure to use, so AERA reads everything and is a little slower than full attention, but its answer is still guaranteed. Below about 16,000 stored items AERA is slower than full attention in our current code, because each call has a fixed setup cost.</p></div>
+  </section>
+</main>
+
+<nav class="pager" aria-label="Previous and next"><a href="budget.html"><span class="label">Previous</span>Same amount of work, better answers</a><a class="next" href="limits.html"><span class="label">Next</span>What did not work yet, and what is next</a></nav>
+</div>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<script src="assets/charts.js"></script>
+<script>
+const n = [4096, 16384, 65536, 262144], np = a => n.map((v, i) => [v, a[i]]);
+AeraCharts.lines(document.getElementById('chSpeed'), {
+  x: [3000, 360000], xlog: true, y: [0, 7], ref: 1, refLabel: 'same speed', xTicks: n, xFmt: v => (v / 1024) + 'k',
+  yTicks: [0, 1, 2, 3, 4, 5, 6, 7], yFmt: v => v + '×', xLabel: 'stored items', yLabel: 'times faster',
+  series: [
+    { cls: 's-ours', pts: np([0.33, 1.03, 1.90, 6.41]), endLabel: '6.41×' },
+    { cls: 's-acc', pts: np([0.27, 0.67, 1.85, 4.49]), endLabel: '4.49×' },
+    { cls: 's-base', pts: np([0.19, 0.51, 0.65, 0.86]) }
+  ]
+});
+</script>
+</body>
+</html>

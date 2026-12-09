@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The problem · AERA results</title>
+<meta name="description" content="Version 1 results of AERA, capstone project 27W18804UH02: An Adaptive Attention Framework for Efficient and Reliable Neural Networks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">AERA <span>results</span></a><nav class="links" aria-label="Sections"><a href="index.html">Summary</a><a href="problem.html" aria-current="page">The problem</a><a href="aera.html">What AERA does</a><a href="guarantee.html">Always right?</a><a href="tightness.html">Error limit</a><a href="training.html">Training</a><a href="budget.html">Same work</a><a href="speed.html">Speed</a><a href="limits.html">Limits and next steps</a></nav></div></header>
+<div class="wrap">
+<div class="head"><p class="crumb">Back to the <a href="index.html">summary</a></p><h1>The problem</h1><p class="lede">Attention compares every part of the input with every other part. That makes it accurate, but the work grows very fast as inputs get longer.</p></div>
+<main class="page">
+  <section>
+    <h2>Why attention is slow</h2>
+    <div class="prose"><p>If an input has <i>n</i> parts (words, image patches, or stored items), attention makes about <i>n</i> × <i>n</i> comparisons. Doubling the input makes four times the work.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Input size</th><th>Example</th><th class="n">Comparisons</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1,024 parts</td><td>One image in our tests</td><td class="n">1,048,576</td></tr>
+        <tr><td class="num">16,384 parts</td><td>A long document</td><td class="n">268,435,456</td></tr>
+        <tr><td class="num">262,144 parts</td><td>A very long chat history</td><td class="n">68,719,476,736</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Shortcuts and their risk</h2>
+    <div class="prose"><p>Many research groups have built shortcuts. They all save work, but they differ in one important way: whether they know how wrong their answer might be.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Approach</th><th>Examples</th><th>Saves work?</th><th>Knows how wrong it is?</th><th>Always within a set limit?</th></tr></thead>
+      <tbody>
+        <tr><td>Full attention</td><td>FlashAttention</td><td class="no">No</td><td>Not needed, it is exact</td><td class="yes">Yes, exact</td></tr>
+        <tr><td>Skip parts that look unimportant</td><td>Quest, MoBA, NSA, BiFormer</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Fill skipped parts with averages</td><td>PISA, SVG-EAR, MuSe</td><td class="yes">Yes</td><td class="some">Only roughly, afterwards</td><td class="no">No</td></tr>
+        <tr><td>Check using random samples</td><td>vAttention</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="some">Almost: fails with a small chance</td></tr>
+        <tr><td>Exact check of what was skipped</td><td>Top-k theory</td><td class="some">Little</td><td class="yes">Yes</td><td class="some">Yes, but must look at everything first</td></tr>
+        <tr class="ours"><td><b>AERA (ours)</b></td><td>This project</td><td class="yes">Yes, when the data allows</td><td class="yes">Yes, for every answer</td><td class="yes">Yes, always</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">Based on our review of 58 research papers (2017 to 2026).</p>
+  </section>
+  <section>
+    <h2>Why it matters</h2>
+    <div class="prose">
+      <p>A shortcut that skips the wrong part does not warn anyone. In a chatbot that may mean a missed fact. In a medical tool, such as one that outlines a foot ulcer in a photo, it may mean a wrong outline that nobody notices.</p>
+      <p>We wanted a method that is fast when it can be, and that always tells you how close its answer is to the full, exact answer.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="pager" aria-label="Previous and next"><a href="index.html"><span class="label">Previous</span>Summary</a><a class="next" href="aera.html"><span class="label">Next</span>What AERA does</a></nav>
+</div>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<script src="assets/charts.js"></script>
+
+</body>
+</html>

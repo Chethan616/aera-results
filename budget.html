@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Same amount of work, better answers · AERA results</title>
+<meta name="description" content="Version 1 results of AERA, capstone project 27W18804UH02: An Adaptive Attention Framework for Efficient and Reliable Neural Networks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">AERA <span>results</span></a><nav class="links" aria-label="Sections"><a href="index.html">Summary</a><a href="problem.html">The problem</a><a href="aera.html">What AERA does</a><a href="guarantee.html">Always right?</a><a href="tightness.html">Error limit</a><a href="training.html">Training</a><a href="budget.html" aria-current="page">Same work</a><a href="speed.html">Speed</a><a href="limits.html">Limits and next steps</a></nav></div></header>
+<div class="wrap">
+<div class="head"><p class="crumb">Back to the <a href="index.html">summary</a></p><h1>Same amount of work, better answers</h1><p class="lede">We gave three methods exactly the same amount of work: read 1, 2 or 4 of the 16 groups in full. The only difference is what they do with the groups they did not read.</p></div>
+<main class="page">
+  <section>
+    <div class="legend"><span><i class="sw box bg-base"></i>Skip the rest</span><span><i class="sw box bg-zero"></i>Fill the rest with averages</span><span><i class="sw box bg-ours"></i>AERA</span></div>
+    <div class="two">
+      <figure><span class="label">Typical error in the output</span><div class="chart" id="chErr" role="img" aria-label="Typical error by groups read"></div></figure>
+      <figure><span class="label">Predictions that changed</span><div class="chart" id="chFlip" role="img" aria-label="Changed predictions by groups read"></div></figure>
+    </div>
+    <div class="prose">
+      <p>Digit model (T0), 1,000 test images. When only 1 of 16 groups is read, AERA's error is about half that of skipping, and 4.6% of its predictions change, against 12.0% for skipping.</p>
+      <p>On the clothing model trained with T2 the gap is wider: 4.4% of predictions change with AERA, against 19.7% when skipping.</p>
+      <p>When the answer must not change at all, AERA does not need a fixed budget: it proves the prediction is unchanged (see <a href="guarantee.html">the guarantee page</a>).</p>
+    </div>
+  </section>
+</main>
+
+<nav class="pager" aria-label="Previous and next"><a href="training.html"><span class="label">Previous</span>Training a model to be cheaper to check</a><a class="next" href="speed.html"><span class="label">Next</span>Speed on long inputs</a></nav>
+</div>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<script src="assets/charts.js"></script>
+<script>
+const G = ['1 of 16', '2 of 16', '4 of 16'];
+AeraCharts.bars(document.getElementById('chErr'), {
+  W: 420, H: 280, m: { l: 48 }, groups: G, y: [0, 0.55], yTicks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], yFmt: v => v.toFixed(1),
+  labelFmt: v => v < 0.1 ? v.toFixed(3) : v.toFixed(2),
+  series: [{ cls: 's-base', vals: [0.488, 0.343, 0.235] }, { cls: 's-zero', vals: [0.385, 0.252, 0.141] }, { cls: 's-ours', vals: [0.25, 0.167, 0.0875] }]
+});
+AeraCharts.bars(document.getElementById('chFlip'), {
+  W: 420, H: 280, m: { l: 48 }, groups: G, y: [0, 14], yTicks: [0, 4, 8, 12], yFmt: v => v + '%',
+  labelFmt: v => v.toFixed(1) + '%',
+  series: [{ cls: 's-base', vals: [12.0, 4.8, 2.0] }, { cls: 's-zero', vals: [4.6, 2.0, 1.1] }, { cls: 's-ours', vals: [4.6, 1.5, 0.5] }]
+});
+</script>
+</body>
+</html>

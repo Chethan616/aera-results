@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Is the answer always within the limit? · AERA results</title>
+<meta name="description" content="Version 1 results of AERA, capstone project 27W18804UH02: An Adaptive Attention Framework for Efficient and Reliable Neural Networks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">AERA <span>results</span></a><nav class="links" aria-label="Sections"><a href="index.html">Summary</a><a href="problem.html">The problem</a><a href="aera.html">What AERA does</a><a href="guarantee.html" aria-current="page">Always right?</a><a href="tightness.html">Error limit</a><a href="training.html">Training</a><a href="budget.html">Same work</a><a href="speed.html">Speed</a><a href="limits.html">Limits and next steps</a></nav></div></header>
+<div class="wrap">
+<div class="head"><p class="crumb">Back to the <a href="index.html">summary</a></p><h1>Is the answer always within the limit?</h1><p class="lede">A guarantee is only worth something if it is never broken. We checked every answer against the exact answer.</p></div>
+<main class="page">
+  <section>
+    <div class="big-callout"><span class="big num">0</span><p><b>answers went over their error limit, out of 314,572,800 checked on the six trained image models.</b> For each one we also computed the exact answer and measured the real error. The other tests below add more than a million further checks, also with none over the limit.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Where we checked</th><th class="n">Answers checked</th><th class="n">Over the limit</th></tr></thead>
+      <tbody>
+        <tr><td>Six trained image models, every attention layer</td><td class="n">314,572,800</td><td class="n">0</td></tr>
+        <tr><td>Real language model (Qwen2.5-0.5B)</td><td class="n">1,032,192</td><td class="n">0</td></tr>
+        <tr><td>Long inputs, up to 262,144 stored items</td><td class="n">576</td><td class="n">0</td></tr>
+        <tr><td>Synthetic groups</td><td class="n">20,000</td><td class="n">0</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Same prediction as the full model</h2>
+    <div class="prose"><p>For a classifier, the question that matters is simple: does the model still give the same answer? AERA can prove this. It keeps doing more exact work until it is certain the predicted class cannot change.</p></div>
+    <div class="big-callout"><span class="big num">100%</span><p><b>of 15,000 test predictions were proved identical</b> to the prediction of the full model, each with a proof.</p></div>
+    <figure>
+      <div class="legend"><span><i class="sw box bg-ours"></i>AERA, sharing the work by importance</span><span><i class="sw box bg-base"></i>Same error limit for every part</span></div>
+      <div class="chart" id="chDec" role="img" aria-label="Share of work needed to prove each prediction"></div>
+      <figcaption>Share of the full work needed to prove each prediction, 1,000 test images per model. Putting the work where it affects the final answer costs less than a fixed limit everywhere. The model trained with T2 needs about eight times less work on digits.</figcaption>
+    </figure>
+  </section>
+</main>
+
+<nav class="pager" aria-label="Previous and next"><a href="aera.html"><span class="label">Previous</span>What AERA does</a><a class="next" href="tightness.html"><span class="label">Next</span>How close is the error limit to the real error?</a></nav>
+</div>
+<footer><div class="wrap"><span>Capstone project <span class="num">27W18804UH02</span> · M. Chethan Krishna, R. Phanindra Sanjay, S. Gopi Adithya Vardhan Reddy</span><span>Version 1 · December 2026</span></div></footer>
+<script src="assets/charts.js"></script>
+<script>
+AeraCharts.bars(document.getElementById('chDec'), {
+  groups: ['Digits, T0', 'Digits, T2', 'Clothing, T0', 'Clothing, T2'], y: [0, 100], yTicks: [0, 25, 50, 75, 100],
+  yFmt: v => v + '%', yLabel: 'share of work', labelFmt: v => v.toFixed(1) + '%',
+  series: [{ cls: 's-ours', vals: [82.5, 10.2, 69.4, 25.0] }, { cls: 's-base', vals: [87.3, 12.9, 74.1, 28.7] }]
+});
+</script>
+</body>
+</html>
